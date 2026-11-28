@@ -5,16 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ميزانيتي | إدارة الميزانية والمصروفات</title>
 <style>
-:root{
-  --bg:#f5f0e7;--surface:#fffdf9;--surface2:#eee7db;--text:#302d28;--muted:#82796d;
-  --line:#e5dccf;--accent:#a87950;--accent2:#d4b18c;--green:#66836d;--red:#b76558;
-  --shadow:0 8px 28px rgba(70,53,35,.07);--radius:18px;
-}
-body.dark{
-  --bg:#1f211f;--surface:#292c29;--surface2:#353934;--text:#f2eee7;--muted:#b6afa3;
-  --line:#41463f;--accent:#d0a77d;--accent2:#8c6c4e;--green:#9cba9f;--red:#e08b7e;
-  --shadow:0 8px 28px rgba(0,0,0,.2);
-}
+:root{--bg:#f5f0e7;--surface:#fffdf9;--surface2:#eee7db;--text:#302d28;--muted:#82796d;--line:#e5dccf;--accent:#a87950;--accent2:#d4b18c;--green:#66836d;--red:#b76558;--shadow:0 8px 28px rgba(70,53,35,.07);--radius:18px}
+body.dark{--bg:#1f211f;--surface:#292c29;--surface2:#353934;--text:#f2eee7;--muted:#b6afa3;--line:#41463f;--accent:#d0a77d;--accent2:#8c6c4e;--green:#9cba9f;--red:#e08b7e;--shadow:0 8px 28px rgba(0,0,0,.2)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;transition:.25s}
 button,input,select,textarea{font:inherit}
@@ -86,9 +78,8 @@ canvas{width:100%;height:100%}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:760px){.sections{grid-template-columns:1fr}.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.app{padding:18px 13px 35px}.budget-card{align-items:flex-start}.budget-meta{font-size:11px}}
 @media(max-width:420px){header{align-items:flex-start}.subtitle{max-width:190px}.budget-card{padding:16px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.summary-card strong{font-size:16px}.item{gap:6px}.item-price{font-size:12px}.item-actions{gap:3px}}
-
-.nav-tabs{display:flex;gap:8px;margin:0 0 18px;padding:5px;background:var(--surface2);border-radius:14px;width:max-content;max-width:100%}
-.nav-tab{border:0;background:transparent;color:var(--muted);padding:10px 18px;border-radius:10px;font-size:14px}
+.nav-tabs{display:flex;gap:8px;margin:0 0 18px;padding:5px;background:var(--surface2);border-radius:14px;width:max-content;max-width:100%;overflow-x:auto}
+.nav-tab{border:0;background:transparent;color:var(--muted);padding:10px 18px;border-radius:10px;font-size:14px;white-space:nowrap}
 .nav-tab.active{background:var(--surface);color:var(--text);font-weight:bold;box-shadow:var(--shadow)}
 .item-check{width:29px;height:29px;flex:0 0 29px;border:1.5px solid var(--line);border-radius:9px;background:var(--surface2);color:#fff;font-size:17px;display:grid;place-items:center;padding:0}
 .item-check.paid{background:#398653;border-color:#398653;color:white}
@@ -119,8 +110,17 @@ canvas{width:100%;height:100%}
 .history-chart-wrap{height:280px;position:relative;margin-top:12px}
 .history-empty{text-align:center;padding:35px 10px;color:var(--muted);font-size:13px}
 .settings-note{font-size:12px;color:var(--muted);line-height:1.7;margin-top:8px}
+.p-day{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:16px 0 8px;font-size:13px;color:var(--muted);font-weight:bold}
+.p-day:first-child{margin-top:0}
+.p-day strong{color:var(--text)}
+.p-note{font-size:11px;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}
+.p-head{cursor:pointer;user-select:none}
+.p-panel>.p-head{margin-bottom:14px}
+.p-panel.collapsed>.p-head{margin-bottom:0}
+.p-panel.collapsed>:not(.p-head){display:none}
+.p-chev{color:var(--muted);font-size:13px;display:inline-block;transition:transform .2s;margin-inline-start:6px}
+.p-panel.collapsed .p-chev{transform:rotate(-90deg)}
 @media(max-width:560px){.history-stats{grid-template-columns:1fr}.history-stat{padding:11px}.nav-tab{padding:9px 14px}}
-
 </style>
 </head>
 <body>
@@ -129,9 +129,9 @@ canvas{width:100%;height:100%}
     <div class="brand"><div class="logo">₪</div><div><h1>ميزانيتي</h1><div class="subtitle">تابع ميزانيتك ومصروفاتك بوضوح</div></div></div>
     <div class="header-actions"><button class="icon-btn" id="themeBtn" title="تغيير المظهر">☾</button></div>
   </header>
-
   <nav class="nav-tabs" aria-label="التنقل بين الصفحات">
     <button class="nav-tab active" data-page="mainPage">الميزانية</button>
+    <button class="nav-tab" data-page="purchasesPage">المشتريات</button>
     <button class="nav-tab" data-page="historyPage">التاريخ</button>
   </nav>
   <div class="main-page" id="mainPage">
@@ -143,11 +143,8 @@ canvas{width:100%;height:100%}
     </div>
     <div class="budget-meta"><div>إجمالي المصروفات</div><strong id="spentDisplay">0 جنيه</strong><div id="remainingDisplay">المتبقي: 0 جنيه</div></div>
   </section>
-
   <main class="sections" id="sections"></main>
-
   <section class="summary" id="summary"></section>
-
   <section class="chart-card">
     <div class="chart-head"><h2>تحليل المصروفات</h2><div class="chart-controls">
       <select id="chartMode"><option value="sections">مقارنة الأقسام الأربعة</option><option value="categories">الفئات داخل قسم</option></select>
@@ -156,6 +153,43 @@ canvas{width:100%;height:100%}
     <div class="chart-wrap"><canvas id="chart"></canvas></div><div class="legend" id="legend"></div>
   </section>
   </div>
+
+  <section class="history-page" id="purchasesPage">
+    <div class="history-panel p-panel" data-pkey="add">
+      <div class="p-head"><h2 style="font-size:18px;margin:0">إضافة مشترى <span class="p-chev">⌄</span></h2></div>
+      <div class="form-grid">
+        <div class="field full"><label>اسم الحاجة *</label><input id="pName" maxlength="70" placeholder="مثال: فاتورة الكهرباء"></div>
+        <div class="field"><label>القسم</label><select id="pSection"></select></div>
+        <div class="field"><label>الفئة</label><select id="pCategory"></select></div>
+        <div class="field full" id="pNewCatWrap" style="display:none"><label>اسم الفئة الجديدة (هتتحفظ)</label><input id="pNewCat" maxlength="40" placeholder="مثال: سكن"></div>
+        <div class="field"><label>السعر بالجنيه *</label><input id="pPrice" type="number" min="0" step="0.01" placeholder="0.00"></div>
+        <div class="field"><label>الكمية (اختياري)</label><input id="pQty" type="number" min="0" step="1" placeholder="مثال: 1"></div>
+        <div class="field full"><label>التاريخ</label><input id="pDate" type="date"></div>
+        <div class="field full"><label>ملاحظات (اختياري)</label><textarea id="pNotes" maxlength="250" placeholder="أي تفاصيل إضافية"></textarea></div>
+      </div>
+      <div class="form-actions"><button class="primary" id="pAdd">إضافة المشترى</button></div>
+    </div>
+    <div class="history-panel p-panel" data-pkey="log">
+      <div class="history-toolbar p-head">
+        <h2>سجل المشتريات <span class="p-chev">⌄</span></h2>
+        <div class="field" style="min-width:160px"><label for="pMonth">الشهر</label><select id="pMonth"></select></div>
+      </div>
+      <div class="history-stats" style="grid-template-columns:repeat(2,minmax(0,1fr))" id="pStats"></div>
+      <div id="pList"></div>
+    </div>
+    <div class="history-panel p-panel" data-pkey="stats">
+      <div class="history-toolbar p-head">
+        <div><h2>إحصائيات المشتريات <span class="p-chev">⌄</span></h2><div class="settings-note" id="sPeriod"></div></div>
+        <div class="field" style="min-width:160px"><label for="sSection">القسم</label><select id="sSection"></select></div>
+      </div>
+      <div class="history-stats" id="sStats"></div>
+      <div class="progress"><span id="sProgress"></span></div>
+      <div id="sRows" style="margin-top:14px"></div>
+      <div class="history-chart-wrap"><canvas id="sChart"></canvas></div>
+      <div class="legend" id="sLegend"></div>
+    </div>
+  </section>
+
   <section class="history-page" id="historyPage">
     <div class="history-panel">
       <div class="history-toolbar">
@@ -181,7 +215,6 @@ canvas{width:100%;height:100%}
     </div>
   </section>
 </div>
-
 <div class="modal-backdrop" id="modal">
   <div class="modal"><h3 id="modalTitle">تأكيد</h3><p id="modalText"></p><div class="modal-actions"><button class="primary" id="modalConfirm">موافق</button><button class="secondary" id="modalCancel">إلغاء</button></div></div>
 </div>
@@ -193,11 +226,11 @@ canvas{width:100%;height:100%}
   </div>
 </div>
 <div class="toast" id="toast"></div>
-
 <script>
 (() => {
 'use strict';
 const KEY='myBudgetApp_v1';
+const PAGES=['mainPage','purchasesPage','historyPage'];
 const definitions=[
  {id:'commitments',title:'الالتزامات',icon:'📌',fields:['name','category','quantity','cost']},
  {id:'entertainment',title:'الترفيه',icon:'🎉',fields:['name','category','quantity','cost']},
@@ -207,9 +240,9 @@ const definitions=[
 const colors=['#a87950','#66836d','#c28e73','#8b829d','#c0a35e','#6f9b9b','#b87583','#8d9b70'];
 let state=loadState(), pendingAction=null, editingId=null, selectedHistoryKey='current';
 const $=id=>document.getElementById(id);
-function defaultState(){return {budget:0,theme:'light',items:[],expandedSections:[],openHistorySections:[],activePage:'mainPage',history:[],monthStartDay:1,currentPeriodKey:null};}
-function loadState(){try{const loaded={...defaultState(),...JSON.parse(localStorage.getItem(KEY)||'{}')};loaded.items=Array.isArray(loaded.items)?loaded.items:[];loaded.history=Array.isArray(loaded.history)?loaded.history:[];loaded.expandedSections=Array.isArray(loaded.expandedSections)?loaded.expandedSections:[];loaded.openHistorySections=Array.isArray(loaded.openHistorySections)?loaded.openHistorySections:[];if(!['mainPage','historyPage'].includes(loaded.activePage))loaded.activePage='mainPage';loaded.monthStartDay=Math.min(31,Math.max(1,Number(loaded.monthStartDay)||1));loaded.items.forEach(x=>{if(typeof x.paid!=='boolean')x.paid=false;});return loaded;}catch{return defaultState();}}
-function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+function defaultState(){return {budget:0,theme:'light',items:[],expandedSections:[],openHistorySections:[],activePage:'mainPage',history:[],monthStartDay:1,currentPeriodKey:null,purchases:[],customCategories:{},collapsedPurchases:[]};}
+function loadState(){try{const loaded={...defaultState(),...JSON.parse(localStorage.getItem(KEY)||'{}')};loaded.items=Array.isArray(loaded.items)?loaded.items:[];loaded.history=Array.isArray(loaded.history)?loaded.history:[];loaded.purchases=Array.isArray(loaded.purchases)?loaded.purchases:[];loaded.collapsedPurchases=Array.isArray(loaded.collapsedPurchases)?loaded.collapsedPurchases:[];if(!loaded.customCategories||typeof loaded.customCategories!=='object'||Array.isArray(loaded.customCategories))loaded.customCategories={};loaded.expandedSections=Array.isArray(loaded.expandedSections)?loaded.expandedSections:[];loaded.openHistorySections=Array.isArray(loaded.openHistorySections)?loaded.openHistorySections:[];if(!PAGES.includes(loaded.activePage))loaded.activePage='mainPage';loaded.monthStartDay=Math.min(31,Math.max(1,Number(loaded.monthStartDay)||1));loaded.items.forEach(x=>{if(typeof x.paid!=='boolean')x.paid=false;});return loaded;}catch{return defaultState();}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch{}}
 function periodInfo(date=new Date(),startDay=state.monthStartDay){
  const y=date.getFullYear(),m=date.getMonth(),day=date.getDate();
  const boundary=Math.min(startDay,new Date(y,m+1,0).getDate());
@@ -265,191 +298,356 @@ function formMarkup(d){
    fields+='<div class="field"><label>الكمية (اختياري)</label><input id="'+d.id+'-quantity" type="number" min="0" step="1" placeholder="مثال: 1" value="'+val('quantity')+'"></div>';
  }
  if(d.id==='other')fields+='<div class="field full"><label>الوصف</label><textarea id="'+d.id+'-description" maxlength="250" placeholder="تفاصيل إضافية (اختياري)">'+val('description')+'</textarea></div>';
- fields+='<div class="field"><label>'+(d.id==='investment'?'المبلغ':'التكلفة')+' بالجنيه *</label><input id="'+d.id+'-cost" type="number" min="0" step="0.01" placeholder="0.00" value="'+val('cost')+'"></div>';
+ fields+='<div class="field"><label>'+(d.id==='investment'?'المبلغ':'التكلفة')+' بالجنيه </label><input id="'+d.id+'-cost" type="number" min="0" step="0.01" placeholder="0.00" value="'+val('cost')+'"></div>';
  return '<div class="entry-form" id="'+d.id+'-form"><div class="form-grid">'+fields+'</div><div class="form-actions"><button class="primary" data-save="'+d.id+'">'+(editing?'حفظ التعديل':'إضافة العنصر')+'</button><button class="secondary" data-cancel="'+d.id+'">إلغاء</button></div></div>';
 }
 function renderSections(){
- $('sections').innerHTML=definitions.map(d=>{
-  const items=sectionItems(d.id);
-  return '<section class="section '+(state.expandedSections.includes(d.id)?'':'collapsed')+'" data-section="'+d.id+'"><div class="section-head" data-collapse="'+d.id+'"><div class="section-title"><div class="section-icon">'+d.icon+'</div><div><h2>'+d.title+'</h2><div class="section-total">إجمالي التكلفة: '+money(total(d.id))+'</div><div class="section-finance"><span>المدفوع: <b>'+money(sectionItems(d.id).filter(x=>x.paid).reduce((a,x)=>a+x.total,0))+'</b></span><span>المتبقي: <b>'+money(sectionItems(d.id).filter(x=>!x.paid).reduce((a,x)=>a+x.total,0))+'</b></span></div></div></div><div style="display:flex;align-items:center;gap:10px"><button class="add-btn" data-add="'+d.id+'">＋ إضافة</button><span class="section-chevron">⌄</span></div></div><div class="section-body">'+
-  formMarkup(d)+'<div class="items">'+(items.length?items.map(x=>'<div class="item '+(x.paid?'is-paid':'')+'"><button class="item-check '+(x.paid?'paid':'')+'" data-payment="'+x.id+'" title="'+(x.paid?'إلغاء تسجيل الدفع':'تسجيل الدفع')+'">'+(x.paid?'✓':'')+'</button><div class="item-main"><div class="item-name">'+esc(x.name)+'</div><div class="item-details">'+(x.category?'<span>'+esc(x.category)+'</span>':'')+(x.quantity!==''&&x.quantity!=null?'<span>الكمية: '+esc(x.quantity)+' / شهر</span>':'')+(x.description?'<span>'+esc(x.description)+'</span>':'')+'</div></div><div class="item-price">'+money(x.total)+'</div><div class="item-actions"><button class="small-btn" title="تعديل" data-edit="'+x.id+'">✎</button><button class="small-btn delete" title="حذف" data-delete="'+x.id+'">×</button></div></div>').join(''):'<div class="empty">لا توجد عناصر حتى الآن. اضغط «إضافة» للبدء.</div>')+'</div></div></section>';
- }).join('');
+$('sections').innerHTML=definitions.map(d=>{
+const items=sectionItems(d.id);
+return '<section class="section '+(state.expandedSections.includes(d.id)?'':'collapsed')+'" data-section="'+d.id+'"><div class="section-head" data-collapse="'+d.id+'"><div class="section-title"><div class="section-icon">'+d.icon+'</div><div><h2>'+d.title+'</h2><div class="section-total">إجمالي التكلفة: '+money(total(d.id))+'</div><div class="section-finance"><span>المدفوع: <b>'+money(sectionItems(d.id).filter(x=>x.paid).reduce((a,x)=>a+x.total,0))+'</b></span><span>المتبقي: <b>'+money(sectionItems(d.id).filter(x=>!x.paid).reduce((a,x)=>a+x.total,0))+'</b></span></div></div></div><div style="display:flex;align-items:center;gap:10px"><button class="add-btn" data-add="'+d.id+'">＋ إضافة</button><span class="section-chevron">⌄</span></div></div><div class="section-body">'+
+formMarkup(d)+'<div class="items">'+(items.length?items.map(x=>'<div class="item '+(x.paid?'is-paid':'')+'"><button class="item-check '+(x.paid?'paid':'')+'" data-payment="'+x.id+'" title="'+(x.paid?'إلغاء تسجيل الدفع':'تسجيل الدفع')+'">'+(x.paid?'✓':'')+'</button><div class="item-main"><div class="item-name">'+esc(x.name)+'</div><div class="item-details">'+(x.category?'<span>'+esc(x.category)+'</span>':'')+(x.quantity!==''&&x.quantity!=null?'<span>الكمية: '+esc(x.quantity)+' / شهر</span>':'')+(x.description?'<span>'+esc(x.description)+'</span>':'')+'</div></div><div class="item-price">'+money(x.total)+'</div><div class="item-actions"><button class="small-btn" title="تعديل" data-edit="'+x.id+'">✎</button><button class="small-btn delete" title="حذف" data-delete="'+x.id+'">×</button></div></div>').join(''):'<div class="empty">لا توجد عناصر حتى الآن. اضغط «إضافة» للبدء.</div>')+'</div></div></section>';
+}).join('');
 }
 function renderSummary(){
- const spent=allTotal(),remaining=state.budget-spent;
- $('budgetDisplay').innerHTML=money(state.budget).replace(' جنيه','')+' <small>جنيه</small>';
- $('spentDisplay').textContent=money(spent);
- $('remainingDisplay').textContent=(remaining>=0?'المتبقي: ':'تجاوزت الميزانية بـ ')+money(Math.abs(remaining));
- $('budgetProgress').style.width=(state.budget?Math.min(100,spent/state.budget*100):0)+'%';
- $('budgetProgress').style.background=remaining<0?'var(--red)':'var(--green)';
- const paid=state.items.filter(x=>x.paid).reduce((a,x)=>a+x.total,0),unpaid=spent-paid;
- $('summary').innerHTML=definitions.map(d=>'<div class="summary-card"><span>'+d.icon+' '+d.title+'</span><strong>'+money(total(d.id))+'</strong><small>المدفوع '+money(sectionItems(d.id).filter(x=>x.paid).reduce((a,x)=>a+x.total,0))+' · المتبقي '+money(sectionItems(d.id).filter(x=>!x.paid).reduce((a,x)=>a+x.total,0))+'</small></div>').join('')+
- '<div class="summary-card"><span>إجمالي التكلفة الكلية</span><strong>'+money(spent)+'</strong><small>لكل الأقسام</small></div><div class="summary-card"><span>إجمالي ما تم دفعه</span><strong>'+money(paid)+'</strong><small>المبالغ المسددة</small></div><div class="summary-card"><span>إجمالي المتبقي</span><strong>'+money(unpaid)+'</strong><small>المبالغ غير المسددة</small></div>';
+const spent=allTotal(),remaining=state.budget-spent;
+$('budgetDisplay').innerHTML=money(state.budget).replace(' جنيه','')+' <small>جنيه</small>';
+$('spentDisplay').textContent=money(spent);
+$('remainingDisplay').textContent=(remaining>=0?'المتبقي: ':'تجاوزت الميزانية بـ ')+money(Math.abs(remaining));
+$('budgetProgress').style.width=(state.budget?Math.min(100,spent/state.budget*100):0)+'%';
+$('budgetProgress').style.background=remaining<0?'var(--red)':'var(--green)';
+const paid=state.items.filter(x=>x.paid).reduce((a,x)=>a+x.total,0),unpaid=spent-paid;
+$('summary').innerHTML=definitions.map(d=>'<div class="summary-card"><span>'+d.icon+' '+d.title+'</span><strong>'+money(total(d.id))+'</strong><small>المدفوع '+money(sectionItems(d.id).filter(x=>x.paid).reduce((a,x)=>a+x.total,0))+' · المتبقي '+money(sectionItems(d.id).filter(x=>!x.paid).reduce((a,x)=>a+x.total,0))+'</small></div>').join('')+
+'<div class="summary-card"><span>إجمالي التكلفة الكلية</span><strong>'+money(spent)+'</strong><small>لكل الأقسام</small></div><div class="summary-card"><span>إجمالي ما تم دفعه</span><strong>'+money(paid)+'</strong><small>المبالغ المسددة</small></div><div class="summary-card"><span>إجمالي المتبقي</span><strong>'+money(unpaid)+'</strong><small>المبالغ غير المسددة</small></div>';
 }
 function drawChart(){
- const canvas=$('chart'),ctx=canvas.getContext('2d'),mode=$('chartMode').value,section=$('chartSection').value;
- const rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
- canvas.width=Math.max(300,rect.width)*dpr;canvas.height=rect.height*dpr;ctx.scale(dpr,dpr);
- const w=canvas.width/dpr,h=canvas.height/dpr;ctx.clearRect(0,0,w,h);
- const dark=document.body.classList.contains('dark'),text=dark?'#d8d1c7':'#766e64',grid=dark?'#41463f':'#e8e0d5';
- let data=mode==='sections'?definitions.map((d,i)=>({label:d.title,value:total(d.id),color:colors[i]})):
- [...new Set(sectionItems(section).map(x=>x.category||'بدون فئة'))].map((c,i)=>({label:c,value:sectionItems(section).filter(x=>(x.category||'بدون فئة')===c).reduce((s,x)=>s+x.total,0),color:colors[i%colors.length]}));
- $('legend').innerHTML=data.map(a=>'<span><i class="dot" style="background:'+a.color+'"></i>'+esc(a.label)+' · '+money(a.value)+'</span>').join('');
- if(!data.length||data.every(a=>!a.value)){ctx.fillStyle=text;ctx.font='14px Tahoma';ctx.textAlign='center';ctx.fillText('لا توجد بيانات كافية لعرض الرسم البياني',w/2,h/2);return;}
- const max=Math.max(...data.map(x=>x.value),1),left=48,right=15,top=18,bottom=45,chartH=h-top-bottom,chartW=w-left-right;
- ctx.strokeStyle=grid;ctx.lineWidth=1;ctx.fillStyle=text;ctx.font='11px Tahoma';ctx.textAlign='right';
- for(let i=0;i<=4;i++){let y=top+chartH*i/4;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();ctx.fillText((max*(1-i/4)).toLocaleString('en-US',{maximumFractionDigits:0}),left-7,y+4);}
- const slot=chartW/data.length,bw=Math.min(62,slot*.56);
- data.forEach((a,i)=>{let bh=a.value/max*(chartH-8),x=left+i*slot+(slot-bw)/2,y=top+chartH-bh;
-  ctx.fillStyle=a.color;roundRect(ctx,x,y,bw,bh,7);ctx.fill();
-  ctx.fillStyle=text;ctx.textAlign='center';ctx.font='11px Tahoma';let label=a.label.length>12?a.label.slice(0,11)+'…':a.label;ctx.fillText(label,x+bw/2,h-17);
- });
+const canvas=$('chart'),ctx=canvas.getContext('2d'),mode=$('chartMode').value,section=$('chartSection').value;
+const rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+if(!rect.width)return;
+canvas.width=Math.max(300,rect.width)*dpr;canvas.height=rect.height*dpr;ctx.scale(dpr,dpr);
+const w=canvas.width/dpr,h=canvas.height/dpr;ctx.clearRect(0,0,w,h);
+const dark=document.body.classList.contains('dark'),text=dark?'#d8d1c7':'#766e64',grid=dark?'#41463f':'#e8e0d5';
+let data=mode==='sections'?definitions.map((d,i)=>({label:d.title,value:total(d.id),color:colors[i]})):
+[...new Set(sectionItems(section).map(x=>x.category||'بدون فئة'))].map((c,i)=>({label:c,value:sectionItems(section).filter(x=>(x.category||'بدون فئة')===c).reduce((s,x)=>s+x.total,0),color:colors[i%colors.length]}));
+$('legend').innerHTML=data.map(a=>'<span><i class="dot" style="background:'+a.color+'"></i>'+esc(a.label)+' · '+money(a.value)+'</span>').join('');
+if(!data.length||data.every(a=>!a.value)){ctx.fillStyle=text;ctx.font='14px Tahoma';ctx.textAlign='center';ctx.fillText('لا توجد بيانات كافية لعرض الرسم البياني',w/2,h/2);return;}
+const max=Math.max(...data.map(x=>x.value),1),left=48,right=15,top=18,bottom=45,chartH=h-top-bottom,chartW=w-left-right;
+ctx.strokeStyle=grid;ctx.lineWidth=1;ctx.fillStyle=text;ctx.font='11px Tahoma';ctx.textAlign='right';
+for(let i=0;i<=4;i++){let y=top+chartH*i/4;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();ctx.fillText((max*(1-i/4)).toLocaleString('en-US',{maximumFractionDigits:0}),left-7,y+4);}
+const slot=chartW/data.length,bw=Math.min(62,slot*.56);
+data.forEach((a,i)=>{let bh=a.value/max*(chartH-8),x=left+i*slot+(slot-bw)/2,y=top+chartH-bh;
+ctx.fillStyle=a.color;roundRect(ctx,x,y,bw,bh,7);ctx.fill();
+ctx.fillStyle=text;ctx.textAlign='center';ctx.font='11px Tahoma';let label=a.label.length>12?a.label.slice(0,11)+'…':a.label;ctx.fillText(label,x+bw/2,h-17);
+});
 }
 function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,Math.max(0,h),[r,r,0,0]);}
 
 function openEditModal(item){
- const d=definitions.find(x=>x.id===item.section);
- if(!d)return;
- $('editModalTitle').textContent='تعديل: '+item.name;
- const val=k=>esc(item[k]??'');
- let html='<div class="field full"><label>اسم العنصر *</label><input id="edit-name" maxlength="70" value="'+val('name')+'"></div>';
- if(d.fields.includes('category')){
-   const cats=[...new Set(sectionItems(d.id).map(x=>x.category).filter(Boolean))];
-   html+='<div class="field"><label>الفئة</label><input id="edit-category" list="edit-categories" placeholder="اكتب أو اختر فئة" value="'+val('category')+'"><datalist id="edit-categories">'+cats.map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist></div>';
-   html+='<div class="field"><label>الكمية (اختياري)</label><input id="edit-quantity" type="number" min="0" step="1" value="'+val('quantity')+'"></div>';
- }
- if(d.fields.includes('description'))html+='<div class="field full"><label>الوصف</label><textarea id="edit-description" maxlength="250">'+val('description')+'</textarea></div>';
- html+='<div class="field full"><label>'+(item.section==='investment'?'المبلغ':'التكلفة')+' بالجنيه *</label><input id="edit-cost" type="number" min="0" step="0.01" value="'+val('cost')+'"></div>';
- $('editModalFields').innerHTML=html;
- $('editModal').classList.add('show');
- $('edit-name').focus();
- $('editModalSave').onclick=()=>{
-   const name=$('edit-name').value.trim(),costField=$('edit-cost').value;
-   if(!name){toast('من فضلك أدخل اسم العنصر');$('edit-name').focus();return;}
-   if(costField===''||Number(costField)<0){toast('من فضلك أدخل تكلفة صحيحة');$('edit-cost').focus();return;}
-   item.name=name;item.cost=num(costField);item.total=item.cost;
-   if(d.fields.includes('category'))item.category=$('edit-category').value.trim();
-   if(d.fields.includes('quantity')){
-     item.quantity=$('edit-quantity').value.trim();
-     if(item.quantity!==''&&Number(item.quantity)>0)item.total=item.cost*Number(item.quantity);
-   }
-   if(d.fields.includes('description'))item.description=$('edit-description').value.trim();
-   save();$('editModal').classList.remove('show');render();toast('تم تعديل العنصر بنجاح');
- };
+const d=definitions.find(x=>x.id===item.section);
+if(!d)return;
+$('editModalTitle').textContent='تعديل: '+item.name;
+const val=k=>esc(item[k]??'');
+let html='<div class="field full"><label>اسم العنصر *</label><input id="edit-name" maxlength="70" value="'+val('name')+'"></div>';
+if(d.fields.includes('category')){
+const cats=[...new Set(sectionItems(d.id).map(x=>x.category).filter(Boolean))];
+html+='<div class="field"><label>الفئة</label><input id="edit-category" list="edit-categories" placeholder="اكتب أو اختر فئة" value="'+val('category')+'"><datalist id="edit-categories">'+cats.map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist></div>';
+html+='<div class="field"><label>الكمية (اختياري)</label><input id="edit-quantity" type="number" min="0" step="1" value="'+val('quantity')+'"></div>';
+}
+if(d.fields.includes('description'))html+='<div class="field full"><label>الوصف</label><textarea id="edit-description" maxlength="250">'+val('description')+'</textarea></div>';
+html+='<div class="field full"><label>'+(item.section==='investment'?'المبلغ':'التكلفة')+' بالجنيه </label><input id="edit-cost" type="number" min="0" step="0.01" value="'+val('cost')+'"></div>';
+$('editModalFields').innerHTML=html;
+$('editModal').classList.add('show');
+$('edit-name').focus();
+$('editModalSave').onclick=()=>{
+const name=$('edit-name').value.trim(),costField=$('edit-cost').value;
+if(!name){toast('من فضلك أدخل اسم العنصر');$('edit-name').focus();return;}
+if(costField===''||Number(costField)<0){toast('من فضلك أدخل تكلفة صحيحة');$('edit-cost').focus();return;}
+item.name=name;item.cost=num(costField);item.total=item.cost;
+if(d.fields.includes('category'))item.category=$('edit-category').value.trim();
+if(d.fields.includes('quantity')){
+item.quantity=$('edit-quantity').value.trim();
+if(item.quantity!==''&&Number(item.quantity)>0)item.total=item.cost*Number(item.quantity);
+}
+if(d.fields.includes('description'))item.description=$('edit-description').value.trim();
+save();$('editModal').classList.remove('show');render();toast('تم تعديل العنصر بنجاح');
+};
 }
 $('editModalCancel').onclick=()=>$('editModal').classList.remove('show');
 
-
 function getHistoryRecord(key){
- if(key==='current'){
-  const snap=snapshotCurrent(state.currentPeriodKey||periodInfo().key);
-  snap.label=periodInfo().label;
-  return snap;
- }
- return state.history.find(x=>x.key===key)||null;
+if(key==='current'){
+const snap=snapshotCurrent(state.currentPeriodKey||periodInfo().key);
+snap.label=periodInfo().label;
+return snap;
+}
+return state.history.find(x=>x.key===key)||null;
 }
 function drawHistoryChart(record){
- const canvas=$('historyChart'),ctx=canvas.getContext('2d'),rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+const canvas=$('historyChart'),ctx=canvas.getContext('2d'),rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+if(!rect.width)return;
+canvas.width=Math.max(300,rect.width)*dpr;canvas.height=rect.height*dpr;ctx.scale(dpr,dpr);
+const w=canvas.width/dpr,h=canvas.height/dpr;ctx.clearRect(0,0,w,h);
+const dark=document.body.classList.contains('dark'),txt=dark?'#d8d1c7':'#766e64',grid=dark?'#41463f':'#e8e0d5';
+const data=definitions.map((d,i)=>{const its=record.items.filter(x=>x.section===d.id);return {label:d.title,total:its.reduce((a,x)=>a+(Number(x.total)||0),0),paid:its.filter(x=>x.paid).reduce((a,x)=>a+(Number(x.total)||0),0),color:colors[i]};});
+$('historyLegend').innerHTML='<span><i class="dot" style="background:#66836d"></i>مدفوع</span><span><i class="dot" style="background:#c28e73"></i>متبقي</span>';
+const max=Math.max(1,...data.map(x=>x.total)),left=45,right=12,top=18,bottom=42,ch=h-top-bottom,cw=w-left-right;
+ctx.font='11px Tahoma';ctx.textAlign='right';ctx.fillStyle=txt;ctx.strokeStyle=grid;
+for(let i=0;i<=4;i++){const y=top+ch*i/4;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();ctx.fillText((max*(1-i/4)).toLocaleString('en-US',{maximumFractionDigits:0}),left-6,y+4);}
+const slot=cw/data.length,bw=Math.min(27,slot*.27);
+data.forEach((d,i)=>{const x=left+i*slot+slot/2-bw,paidH=d.paid/max*(ch-8),unpaidH=(d.total-d.paid)/max*(ch-8);
+ctx.fillStyle='#66836d';roundRect(ctx,x,top+ch-paidH,bw,paidH,5);ctx.fill();
+ctx.fillStyle='#c28e73';roundRect(ctx,x+bw+4,top+ch-paidH-unpaidH,bw,unpaidH,5);ctx.fill();
+ctx.fillStyle=txt;ctx.textAlign='center';ctx.fillText(d.label,x+bw+2,h-15);
+});
+}
+function renderHistory(){
+const options=[{key:'current',label:'الشهر الحالي · '+periodInfo().label},...state.history.slice().sort((a,b)=>b.key.localeCompare(a.key)).map(x=>({key:x.key,label:x.label}))];
+if(!options.some(x=>x.key===selectedHistoryKey))selectedHistoryKey='current';
+$('historyMonth').innerHTML=options.map(x=>'<option value="'+x.key+'" '+(x.key===selectedHistoryKey?'selected':'')+'>'+esc(x.label)+'</option>').join('');
+$('monthStartDay').value=state.monthStartDay;
+const rec=getHistoryRecord(selectedHistoryKey);
+if(!rec){$('historyStats').innerHTML='<div class="history-empty">لا توجد بيانات لهذا الشهر.</div>';return;}
+const paid=rec.items.filter(x=>x.paid).reduce((a,x)=>a+(Number(x.total)||0),0),spent=rec.items.reduce((a,x)=>a+(Number(x.total)||0),0),remaining=spent-paid;
+$('historyStats').innerHTML='<div class="history-stat"><span>التكلفة الكلية</span><strong>'+money(spent)+'</strong></div><div class="history-stat"><span>إجمالي المدفوع</span><strong style="color:var(--green)">'+money(paid)+'</strong></div><div class="history-stat"><span>المتبقي للدفع</span><strong>'+money(remaining)+'</strong></div>';
+$('historySections').innerHTML=definitions.map(d=>{const arr=rec.items.filter(x=>x.section===d.id),sum=arr.reduce((a,x)=>a+(Number(x.total)||0),0),p=arr.filter(x=>x.paid).reduce((a,x)=>a+(Number(x.total)||0),0),isOpen=(state.openHistorySections||[]).includes(d.id);return '<div class="history-category '+(isOpen?'open':'')+'" data-history-section="'+d.id+'"><div class="history-category-head" data-history-toggle="'+d.id+'"><div><strong>'+d.icon+' '+d.title+'</strong><div class="settings-note">'+arr.length+' عنصر · تم دفع '+money(p)+' · متبقي '+money(sum-p)+'</div></div><div style="display:flex;align-items:center;gap:12px"><strong>'+money(sum)+'</strong><span class="history-category-chevron">⌄</span></div></div><div class="history-category-body">'+(arr.length?arr.map(x=>'<div class="history-section-row" style="padding-right:12px"><div>'+esc(x.name)+'<small>'+(x.category?esc(x.category)+' · ':'')+(x.paid?'تم الدفع':'لم يتم الدفع')+'</small></div><strong style="'+(x.paid?'color:var(--green)':'')+'">'+money(x.total)+'</strong></div>').join(''):'<div class="settings-note" style="padding:8px 12px">لا توجد عناصر مسجلة في هذا القسم.</div>')+'</div></div>';}).join('');
+drawHistoryChart(rec);
+}
+
+/* ===== المشتريات ===== */
+function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function fmtDay(s){try{return new Intl.DateTimeFormat('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date(s+'T00:00:00'));}catch{return s;}}
+function fmtMonth(k){return new Intl.DateTimeFormat('ar-EG',{month:'long',year:'numeric'}).format(new Date(Number(k.slice(0,4)),Number(k.slice(5,7))-1,1));}
+function catsFor(sec){
+ return [...new Set([...(state.customCategories[sec]||[]),...state.items.filter(x=>x.section===sec&&x.category).map(x=>x.category),...state.purchases.filter(x=>x.section===sec&&x.category).map(x=>x.category)])];
+}
+function renderPurchaseForm(keepCat){
+ const prev=keepCat?$('pCategory').value:'';
+ if(!$('pSection').options.length)$('pSection').innerHTML=definitions.map(d=>'<option value="'+d.id+'">'+d.icon+' '+d.title+'</option>').join('');
+ const cats=catsFor($('pSection').value);
+ $('pCategory').innerHTML='<option value="">بدون فئة</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('')+'<option value="__new">＋ فئة جديدة…</option>';
+ if(prev&&[...$('pCategory').options].some(o=>o.value===prev))$('pCategory').value=prev;
+ $('pNewCatWrap').style.display=$('pCategory').value==='__new'?'':'none';
+}
+function renderPurchases(){
+ document.querySelectorAll('#purchasesPage .p-panel').forEach(el=>el.classList.toggle('collapsed',state.collapsedPurchases.includes(el.dataset.pkey)));
+ if(!$('pDate').value)$('pDate').value=todayStr();
+ renderPurchaseForm(true);
+ try{renderPurchaseStats();}catch(err){console.error(err);}
+ const months=[...new Set(state.purchases.map(p=>p.date.slice(0,7)))].sort().reverse();
+ const sel=$('pMonth').value||'all';
+ $('pMonth').innerHTML='<option value="all">كل الشهور</option>'+months.map(k=>'<option value="'+k+'">'+esc(fmtMonth(k))+'</option>').join('');
+ $('pMonth').value=months.includes(sel)||sel==='all'?sel:'all';
+ const m=$('pMonth').value;
+ const list=state.purchases.filter(p=>m==='all'||p.date.startsWith(m)).sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
+ const sum=list.reduce((a,p)=>a+(Number(p.total)||0),0);
+ $('pStats').innerHTML='<div class="history-stat"><span>عدد المشتريات</span><strong>'+list.length+'</strong></div><div class="history-stat"><span>إجمالي المشتريات</span><strong>'+money(sum)+'</strong></div>';
+ if(!list.length){$('pList').innerHTML='<div class="empty">لا توجد مشتريات مسجلة بعد.</div>';return;}
+ const days=[...new Set(list.map(p=>p.date))];
+ $('pList').innerHTML=days.map(day=>{
+  const arr=list.filter(p=>p.date===day);
+  return '<div class="p-day"><span>'+esc(fmtDay(day))+'</span><strong>'+money(arr.reduce((a,p)=>a+(Number(p.total)||0),0))+'</strong></div><div class="items">'+arr.map(p=>{
+   const d=definitions.find(x=>x.id===p.section);
+   return '<div class="item"><div class="item-main"><div class="item-name">'+esc(p.name)+'</div><div class="item-details"><span>'+(d?d.icon+' '+d.title:'')+'</span>'+(p.category?'<span>'+esc(p.category)+'</span>':'')+(p.quantity!==''&&p.quantity!=null?'<span>الكمية: '+esc(p.quantity)+' × '+money(p.price)+'</span>':'')+'</div>'+(p.notes?'<div class="p-note">📝 '+esc(p.notes)+'</div>':'')+'</div><div class="item-price">'+money(p.total)+'</div><div class="item-actions"><button class="small-btn" title="تعديل" data-pedit="'+esc(p.id)+'">✎</button><button class="small-btn delete" title="حذف" data-pdel="'+esc(p.id)+'">×</button></div></div>';
+  }).join('')+'</div>';
+ }).join('');
+}
+function dstr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function sumOf(a){return a.reduce((s,x)=>s+(Number(x.total)||0),0);}
+function cycleRange(){
+ const key=state.currentPeriodKey||periodInfo().key,y=Number(key.slice(0,4)),m=Number(key.slice(5,7))-1;
+ const at=(yy,mm)=>new Date(yy,mm,Math.min(state.monthStartDay,new Date(yy,mm+1,0).getDate()));
+ return {start:dstr(at(y,m)),end:dstr(at(y,m+1))};
+}
+function renderPurchaseStats(){
+ if(!$('sSection').options.length)$('sSection').innerHTML=definitions.map(d=>'<option value="'+d.id+'">'+d.icon+' '+d.title+'</option>').join('');
+ const sec=$('sSection').value,d=definitions.find(x=>x.id===sec),hasCats=d.fields.includes('category'),NO='بدون فئة';
+ const {start,end}=cycleRange(),e=new Date(end+'T00:00:00');e.setDate(e.getDate()-1);
+ $('sPeriod').textContent='دورة الميزانية الحالية: من '+fmtDay(start)+' إلى '+fmtDay(dstr(e))+(hasCats?'':' · ميزانية هذا القسم محددة كإجمالي فقط');
+ const its=sectionItems(sec),ps=state.purchases.filter(p=>p.section===sec&&p.date>=start&&p.date<end);
+ const names=[...new Set([...(hasCats?its.map(x=>x.category||NO):[]),...ps.map(p=>p.category||NO)])];
+ const rows=names.map(n=>({name:n,budget:hasCats?sumOf(its.filter(x=>(x.category||NO)===n)):null,spent:sumOf(ps.filter(p=>(p.category||NO)===n))}));
+ const budget=total(sec),spent=sumOf(ps),rem=budget-spent;
+ $('sStats').innerHTML='<div class="history-stat"><span>ميزانية القسم (من صفحة الميزانية)</span><strong>'+money(budget)+'</strong></div><div class="history-stat"><span>مصروف المشتريات</span><strong>'+money(spent)+'</strong></div><div class="history-stat"><span>'+(rem>=0?'المتبقي':'تجاوزت الميزانية بـ')+'</span><strong style="color:var('+(rem>=0?'--green':'--red')+')">'+money(Math.abs(rem))+'</strong></div>';
+ $('sProgress').style.width=(budget?Math.min(100,spent/budget*100):(spent?100:0))+'%';
+ $('sProgress').style.background=rem<0?'var(--red)':'var(--green)';
+ $('sRows').innerHTML=rows.length?rows.map(r=>{
+  const has=r.budget!==null&&r.budget>0,diff=has?r.budget-r.spent:0,over=has&&diff<0;
+  const pct=has?Math.min(100,r.spent/r.budget*100):(r.spent?100:0);
+  const status=r.budget===null?'':(has?(over?'تجاوزت بـ '+money(-diff):'متبقي '+money(diff)):(r.spent?'غير مدرجة في الميزانية':''));
+  return '<div class="history-section-row" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px"><strong>'+esc(r.name)+'</strong><span style="color:var('+(over?'--red':has?'--green':'--muted')+')">'+status+'</span></div><div class="settings-note">'+(r.budget===null?'':'الميزانية '+money(r.budget)+' · ')+'المصروف '+money(r.spent)+'</div><div class="progress" style="margin-top:8px"><span style="width:'+pct+'%;background:'+(over?'var(--red)':'var(--green)')+'"></span></div></div>';
+ }).join(''):'<div class="empty">لا توجد فئات أو مشتريات في هذا القسم.</div>';
+ drawStatsChart([{label:'الإجمالي',budget,spent},...rows.map(r=>({label:r.name,budget:r.budget,spent:r.spent}))]);
+}
+function drawStatsChart(data){
+ const canvas=$('sChart'),ctx=canvas.getContext('2d'),rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+ if(!rect.width)return;
  canvas.width=Math.max(300,rect.width)*dpr;canvas.height=rect.height*dpr;ctx.scale(dpr,dpr);
  const w=canvas.width/dpr,h=canvas.height/dpr;ctx.clearRect(0,0,w,h);
  const dark=document.body.classList.contains('dark'),txt=dark?'#d8d1c7':'#766e64',grid=dark?'#41463f':'#e8e0d5';
- const data=definitions.map((d,i)=>{const its=record.items.filter(x=>x.section===d.id);return {label:d.title,total:its.reduce((a,x)=>a+(Number(x.total)||0),0),paid:its.filter(x=>x.paid).reduce((a,x)=>a+(Number(x.total)||0),0),color:colors[i]};});
- $('historyLegend').innerHTML='<span><i class="dot" style="background:#66836d"></i>مدفوع</span><span><i class="dot" style="background:#c28e73"></i>متبقي</span>';
- const max=Math.max(1,...data.map(x=>x.total)),left=45,right=12,top=18,bottom=42,ch=h-top-bottom,cw=w-left-right;
- ctx.font='11px Tahoma';ctx.textAlign='right';ctx.fillStyle=txt;ctx.strokeStyle=grid;
+ const cB='#a87950',cOk='#66836d',cOver='#b76558';
+ $('sLegend').innerHTML='<span><i class="dot" style="background:'+cB+'"></i>الميزانية</span><span><i class="dot" style="background:'+cOk+'"></i>مصروف ضمن الميزانية</span><span><i class="dot" style="background:'+cOver+'"></i>مصروف تجاوز الميزانية</span>';
+ if(data.every(d=>!d.spent&&!d.budget)){ctx.fillStyle=txt;ctx.font='14px Tahoma';ctx.textAlign='center';ctx.fillText('لا توجد بيانات كافية لعرض الرسم البياني',w/2,h/2);return;}
+ const max=Math.max(1,...data.map(d=>Math.max(d.budget||0,d.spent))),left=45,right=12,top=18,bottom=42,ch=h-top-bottom,cw=w-left-right;
+ ctx.font='11px Tahoma';ctx.textAlign='right';ctx.fillStyle=txt;ctx.strokeStyle=grid;ctx.lineWidth=1;
  for(let i=0;i<=4;i++){const y=top+ch*i/4;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();ctx.fillText((max*(1-i/4)).toLocaleString('en-US',{maximumFractionDigits:0}),left-6,y+4);}
- const slot=cw/data.length,bw=Math.min(27,slot*.27);
- data.forEach((d,i)=>{const x=left+i*slot+slot/2-bw,paidH=d.paid/max*(ch-8),unpaidH=(d.total-d.paid)/max*(ch-8);
-  ctx.fillStyle='#66836d';roundRect(ctx,x,top+ch-paidH,bw,paidH,5);ctx.fill();
-  ctx.fillStyle='#c28e73';roundRect(ctx,x+bw+4,top+ch-paidH-unpaidH,bw,unpaidH,5);ctx.fill();
-  ctx.fillStyle=txt;ctx.textAlign='center';ctx.fillText(d.label,x+bw+2,h-15);
+ const slot=cw/data.length,bw=Math.min(24,slot*.3);
+ data.forEach((d,i)=>{
+  const cx=left+i*slot+slot/2,hasB=d.budget!==null&&d.budget>0,over=hasB&&d.spent>d.budget;
+  const bH=(d.budget||0)/max*(ch-8),sH=d.spent/max*(ch-8);
+  if(d.budget!==null){ctx.fillStyle=cB;roundRect(ctx,cx-bw-2,top+ch-bH,bw,bH,5);ctx.fill();}
+  ctx.fillStyle=over?cOver:cOk;roundRect(ctx,d.budget!==null?cx+2:cx-bw/2,top+ch-sH,bw,sH,5);ctx.fill();
+  ctx.fillStyle=txt;ctx.textAlign='center';ctx.fillText(d.label.length>10?d.label.slice(0,9)+'…':d.label,cx,h-15);
  });
 }
-function renderHistory(){
- const options=[{key:'current',label:'الشهر الحالي · '+periodInfo().label},...state.history.slice().sort((a,b)=>b.key.localeCompare(a.key)).map(x=>({key:x.key,label:x.label}))];
- if(!options.some(x=>x.key===selectedHistoryKey))selectedHistoryKey='current';
- $('historyMonth').innerHTML=options.map(x=>'<option value="'+x.key+'" '+(x.key===selectedHistoryKey?'selected':'')+'>'+esc(x.label)+'</option>').join('');
- $('monthStartDay').value=state.monthStartDay;
- const rec=getHistoryRecord(selectedHistoryKey);
- if(!rec){$('historyStats').innerHTML='<div class="history-empty">لا توجد بيانات لهذا الشهر.</div>';return;}
- const paid=rec.items.filter(x=>x.paid).reduce((a,x)=>a+(Number(x.total)||0),0),spent=rec.items.reduce((a,x)=>a+(Number(x.total)||0),0),remaining=spent-paid;
- $('historyStats').innerHTML='<div class="history-stat"><span>التكلفة الكلية</span><strong>'+money(spent)+'</strong></div><div class="history-stat"><span>إجمالي المدفوع</span><strong style="color:var(--green)">'+money(paid)+'</strong></div><div class="history-stat"><span>المتبقي للدفع</span><strong>'+money(remaining)+'</strong></div>';
- $('historySections').innerHTML=definitions.map(d=>{const arr=rec.items.filter(x=>x.section===d.id),sum=arr.reduce((a,x)=>a+(Number(x.total)||0),0),p=arr.filter(x=>x.paid).reduce((a,x)=>a+(Number(x.total)||0),0),isOpen=(state.openHistorySections||[]).includes(d.id);return '<div class="history-category '+(isOpen?'open':'')+'" data-history-section="'+d.id+'"><div class="history-category-head" data-history-toggle="'+d.id+'"><div><strong>'+d.icon+' '+d.title+'</strong><div class="settings-note">'+arr.length+' عنصر · تم دفع '+money(p)+' · متبقي '+money(sum-p)+'</div></div><div style="display:flex;align-items:center;gap:12px"><strong>'+money(sum)+'</strong><span class="history-category-chevron">⌄</span></div></div><div class="history-category-body">'+(arr.length?arr.map(x=>'<div class="history-section-row" style="padding-right:12px"><div>'+esc(x.name)+'<small>'+(x.category?esc(x.category)+' · ':'')+(x.paid?'تم الدفع':'لم يتم الدفع')+'</small></div><strong style="'+(x.paid?'color:var(--green)':'')+'">'+money(x.total)+'</strong></div>').join(''):'<div class="settings-note" style="padding:8px 12px">لا توجد عناصر مسجلة في هذا القسم.</div>')+'</div></div>';}).join('');
- drawHistoryChart(rec);
+function openPurchaseEdit(p){
+ $('editModalTitle').textContent='تعديل: '+p.name;
+ $('editModalFields').innerHTML='<div class="field full"><label>اسم الحاجة *</label><input id="ep-name" maxlength="70" value="'+esc(p.name)+'"></div>'+
+ '<div class="field"><label>القسم</label><select id="ep-section">'+definitions.map(d=>'<option value="'+d.id+'"'+(d.id===p.section?' selected':'')+'>'+d.icon+' '+d.title+'</option>').join('')+'</select></div>'+
+ '<div class="field"><label>الفئة</label><select id="ep-category"></select></div>'+
+ '<div class="field full" id="ep-newwrap" style="display:none"><label>اسم الفئة الجديدة (هتتحفظ)</label><input id="ep-new" maxlength="40"></div>'+
+ '<div class="field"><label>السعر بالجنيه *</label><input id="ep-price" type="number" min="0" step="0.01" value="'+esc(p.price)+'"></div>'+
+ '<div class="field"><label>الكمية (اختياري)</label><input id="ep-qty" type="number" min="0" step="1" value="'+esc(p.quantity??'')+'"></div>'+
+ '<div class="field full"><label>التاريخ</label><input id="ep-date" type="date" value="'+esc(p.date)+'"></div>'+
+ '<div class="field full"><label>ملاحظات (اختياري)</label><textarea id="ep-notes" maxlength="250">'+esc(p.notes||'')+'</textarea></div>';
+ const fill=sel=>{
+  const cats=catsFor($('ep-section').value);
+  $('ep-category').innerHTML='<option value="">بدون فئة</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('')+'<option value="__new">＋ فئة جديدة…</option>';
+  $('ep-category').value=cats.includes(sel)?sel:'';
+  $('ep-newwrap').style.display='none';
+ };
+ fill(p.category);
+ $('ep-section').onchange=()=>fill('');
+ $('ep-category').onchange=()=>{$('ep-newwrap').style.display=$('ep-category').value==='__new'?'':'none';};
+ $('editModal').classList.add('show');
+ $('ep-name').focus();
+ $('editModalSave').onclick=()=>{
+  const name=$('ep-name').value.trim(),priceField=$('ep-price').value,section=$('ep-section').value;
+  if(!name){toast('من فضلك أدخل اسم الحاجة');$('ep-name').focus();return;}
+  if(priceField===''||Number(priceField)<0){toast('من فضلك أدخل سعرًا صحيحًا');$('ep-price').focus();return;}
+  let category=$('ep-category').value;
+  if(category==='__new'){
+   category=$('ep-new').value.trim();
+   if(!category){toast('اكتب اسم الفئة الجديدة');$('ep-new').focus();return;}
+   const list=state.customCategories[section]=state.customCategories[section]||[];
+   if(!catsFor(section).includes(category))list.push(category);
+  }
+  const price=num(priceField),qty=$('ep-qty').value.trim();
+  Object.assign(p,{name,section,category,price,quantity:qty,total:qty!==''&&Number(qty)>0?price*Number(qty):price,notes:$('ep-notes').value.trim(),date:$('ep-date').value||todayStr()});
+  save();$('editModal').classList.remove('show');renderPurchases();toast('تم تعديل المشترى');
+ };
 }
+$('purchasesPage').addEventListener('click',e=>{
+ const h=e.target.closest('.p-head');
+ if(!h||e.target.closest('select,option,input,textarea,label,.field'))return;
+ const panel=h.closest('.p-panel'),k=panel.dataset.pkey;
+ const c=panel.classList.toggle('collapsed');
+ state.collapsedPurchases=c?[...new Set([...state.collapsedPurchases,k])]:state.collapsedPurchases.filter(x=>x!==k);
+ save();
+ if(!c&&k==='stats')try{renderPurchaseStats();}catch(err){console.error(err);}
+});
+$('sSection').onchange=renderPurchaseStats;
+$('pSection').onchange=()=>renderPurchaseForm(false);
+$('pCategory').onchange=()=>{$('pNewCatWrap').style.display=$('pCategory').value==='__new'?'':'none';if($('pCategory').value==='__new')$('pNewCat').focus();};
+$('pMonth').onchange=renderPurchases;
+$('pAdd').onclick=()=>{
+ const name=$('pName').value.trim(),priceField=$('pPrice').value,section=$('pSection').value;
+ if(!name){toast('من فضلك أدخل اسم الحاجة');$('pName').focus();return;}
+ if(priceField===''||Number(priceField)<0){toast('من فضلك أدخل سعرًا صحيحًا');$('pPrice').focus();return;}
+ let category=$('pCategory').value;
+ if(category==='__new'){
+  category=$('pNewCat').value.trim();
+  if(!category){toast('اكتب اسم الفئة الجديدة');$('pNewCat').focus();return;}
+  const list=state.customCategories[section]=state.customCategories[section]||[];
+  if(!catsFor(section).includes(category))list.push(category);
+ }
+ const price=num(priceField),qty=$('pQty').value.trim();
+ state.purchases.push({id:String(Date.now())+Math.random().toString(16).slice(2),name,section,category,price,quantity:qty,total:qty!==''&&Number(qty)>0?price*Number(qty):price,notes:$('pNotes').value.trim(),date:$('pDate').value||todayStr()});
+ save();
+ $('pName').value='';$('pPrice').value='';$('pQty').value='';$('pNotes').value='';$('pNewCat').value='';
+ renderPurchaseForm(false);
+ $('pCategory').value=category||'';
+ renderPurchases();toast('تم حفظ المشترى');
+};
+$('pList').addEventListener('click',e=>{
+ const ed=e.target.closest('[data-pedit]');if(ed){const q=state.purchases.find(x=>x.id===ed.dataset.pedit);if(q)openPurchaseEdit(q);return;}
+ const b=e.target.closest('[data-pdel]');if(!b)return;
+ const p=state.purchases.find(x=>x.id===b.dataset.pdel);if(!p)return;
+ openModal('تأكيد الحذف','هل أنت متأكد أنك تريد حذف «'+p.name+'»؟ لا يمكن التراجع عن هذا الإجراء.',()=>{state.purchases=state.purchases.filter(x=>x.id!==p.id);save();renderPurchases();toast('تم حذف المشترى');});
+});
+
 function switchPage(id){
- state.activePage=id;save();
- $('mainPage').classList.toggle('hidden',id!=='mainPage');
- $('historyPage').classList.toggle('active',id==='historyPage');
- document.querySelectorAll('.nav-tab').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
- if(id==='historyPage')renderHistory();else drawChart();
+if(!PAGES.includes(id))id='mainPage';
+state.activePage=id;save();
+$('mainPage').classList.toggle('hidden',id!=='mainPage');
+$('purchasesPage').classList.toggle('active',id==='purchasesPage');
+$('historyPage').classList.toggle('active',id==='historyPage');
+document.querySelectorAll('.nav-tab').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+if(id==='historyPage')renderHistory();else if(id==='purchasesPage')renderPurchases();else drawChart();
 }
 document.querySelectorAll('.nav-tab').forEach(b=>b.addEventListener('click',()=>switchPage(b.dataset.page)));
 $('historySections').addEventListener('click',e=>{
- const head=e.target.closest('[data-history-toggle]');
- if(!head)return;
- const id=head.dataset.historyToggle,card=head.closest('.history-category');
- card.classList.toggle('open');
- state.openHistorySections=state.openHistorySections||[];
- if(card.classList.contains('open')){if(!state.openHistorySections.includes(id))state.openHistorySections.push(id);}
- else state.openHistorySections=state.openHistorySections.filter(x=>x!==id);
- save();
+const head=e.target.closest('[data-history-toggle]');
+if(!head)return;
+const id=head.dataset.historyToggle,card=head.closest('.history-category');
+card.classList.toggle('open');
+state.openHistorySections=state.openHistorySections||[];
+if(card.classList.contains('open')){if(!state.openHistorySections.includes(id))state.openHistorySections.push(id);}
+else state.openHistorySections=state.openHistorySections.filter(x=>x!==id);
+save();
 });
 $('historyMonth').addEventListener('change',()=>{selectedHistoryKey=$('historyMonth').value;renderHistory();});
 $('saveMonthStart').addEventListener('click',()=>{
- const day=Math.floor(Number($('monthStartDay').value));
- if(!Number.isFinite(day)||day<1||day>31){toast('اختر يومًا من 1 إلى 31');return;}
- state.monthStartDay=day;
- // Apply the new monthly boundary immediately; archive the active cycle before switching.
- const next=periodInfo(new Date(),day).key;
- if(state.currentPeriodKey&&state.currentPeriodKey!==next&&!state.history.some(x=>x.key===state.currentPeriodKey))state.history.push(snapshotCurrent(state.currentPeriodKey));
- if(state.currentPeriodKey!==next){state.items=state.items.filter(x=>x.section!=='other');state.items.forEach(x=>{x.paid=false;delete x.paidAt;});state.currentPeriodKey=next;}
- save();selectedHistoryKey='current';render();renderHistory();toast('تم حفظ يوم بداية الشهر');
+const day=Math.floor(Number($('monthStartDay').value));
+if(!Number.isFinite(day)||day<1||day>31){toast('اختر يومًا من 1 إلى 31');return;}
+state.monthStartDay=day;
+const next=periodInfo(new Date(),day).key;
+if(state.currentPeriodKey&&state.currentPeriodKey!==next&&!state.history.some(x=>x.key===state.currentPeriodKey))state.history.push(snapshotCurrent(state.currentPeriodKey));
+if(state.currentPeriodKey!==next){state.items=state.items.filter(x=>x.section!=='other');state.items.forEach(x=>{x.paid=false;delete x.paidAt;});state.currentPeriodKey=next;}
+save();selectedHistoryKey='current';render();renderHistory();toast('تم حفظ يوم بداية الشهر');
 });
 
 function render(){document.body.classList.toggle('dark',state.theme==='dark');$('themeBtn').textContent=state.theme==='dark'?'☀':'☾';renderSections();renderSummary();drawChart();}
 function showForm(id,editId=null){
- editingId=editId;
- definitions.forEach(d=>{$(d.id+'-form').classList.remove('open');});
- const form=$(id+'-form');form.innerHTML=formMarkup(definitions.find(d=>d.id===id)).match(/<div class="entry-form"[^>]*>([\s\S]*)<\/div>$/)?.[1]||form.innerHTML;
- form.classList.add('open');
+editingId=editId;
+definitions.forEach(d=>{$(d.id+'-form').classList.remove('open');});
+const form=$(id+'-form');form.innerHTML=formMarkup(definitions.find(d=>d.id===id)).match(/<div class="entry-form"[^>]*>([\s\S]*)<\/div>$/)?.[1]||form.innerHTML;
+form.classList.add('open');
 }
 $('sections').addEventListener('click',e=>{
- const add=e.target.closest('[data-add]'),cancel=e.target.closest('[data-cancel]'),saveBtn=e.target.closest('[data-save]'),edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-delete]'),collapse=e.target.closest('[data-collapse]'),payment=e.target.closest('[data-payment]');
- if(add){e.stopPropagation();const id=add.dataset.add;if(!state.expandedSections.includes(id)){state.expandedSections.push(id);save();}editingId=null;renderSections();renderSummary();drawChart();showForm(id);return;}
- if(collapse){
-   const id=collapse.dataset.collapse,card=collapse.closest('.section');
-   card.classList.toggle('collapsed');
-   if(card.classList.contains('collapsed'))state.expandedSections=state.expandedSections.filter(x=>x!==id);
-   else if(!state.expandedSections.includes(id))state.expandedSections.push(id);
-   save();return;
- }
- if(payment){const item=state.items.find(x=>x.id===payment.dataset.payment);if(!item)return;openModal(item.paid?'إلغاء تسجيل الدفع':'تأكيد الدفع',item.paid?'هل تريد إلغاء تسجيل أن «'+item.name+'» تم دفعه؟':'هل تم دفع تكلفة «'+item.name+'»؟ سيتم تسجيل المبلغ كمدفوع.',()=>{item.paid=!item.paid;if(item.paid)item.paidAt=new Date().toISOString();else delete item.paidAt;save();render();toast(item.paid?'تم تسجيل الدفع':'تم إلغاء تسجيل الدفع');});return;}
- if(cancel){editingId=null;$(cancel.dataset.cancel+'-form').classList.remove('open');return;}
- if(saveBtn){saveItem(saveBtn.dataset.save);return;}
- if(edit){const item=state.items.find(x=>x.id===edit.dataset.edit);if(item)openEditModal(item);return;}
- if(del){const item=state.items.find(x=>x.id===del.dataset.delete);if(!item)return;openModal('تأكيد الحذف','هل أنت متأكد أنك تريد حذف «'+item.name+'»؟ لا يمكن التراجع عن هذا الإجراء.',()=>{state.items=state.items.filter(x=>x.id!==item.id);save();render();toast('تم حذف العنصر');});}
+const add=e.target.closest('[data-add]'),cancel=e.target.closest('[data-cancel]'),saveBtn=e.target.closest('[data-save]'),edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-delete]'),collapse=e.target.closest('[data-collapse]'),payment=e.target.closest('[data-payment]');
+if(add){e.stopPropagation();const id=add.dataset.add;if(!state.expandedSections.includes(id)){state.expandedSections.push(id);save();}editingId=null;renderSections();renderSummary();drawChart();showForm(id);return;}
+if(collapse){
+const id=collapse.dataset.collapse,card=collapse.closest('.section');
+card.classList.toggle('collapsed');
+if(card.classList.contains('collapsed'))state.expandedSections=state.expandedSections.filter(x=>x!==id);
+else if(!state.expandedSections.includes(id))state.expandedSections.push(id);
+save();return;
+}
+if(payment){const item=state.items.find(x=>x.id===payment.dataset.payment);if(!item)return;openModal(item.paid?'إلغاء تسجيل الدفع':'تأكيد الدفع',item.paid?'هل تريد إلغاء تسجيل أن «'+item.name+'» تم دفعه؟':'هل تم دفع تكلفة «'+item.name+'»؟ سيتم تسجيل المبلغ كمدفوع.',()=>{item.paid=!item.paid;if(item.paid)item.paidAt=new Date().toISOString();else delete item.paidAt;save();render();toast(item.paid?'تم تسجيل الدفع':'تم إلغاء تسجيل الدفع');});return;}
+if(cancel){editingId=null;$(cancel.dataset.cancel+'-form').classList.remove('open');return;}
+if(saveBtn){saveItem(saveBtn.dataset.save);return;}
+if(edit){const item=state.items.find(x=>x.id===edit.dataset.edit);if(item)openEditModal(item);return;}
+if(del){const item=state.items.find(x=>x.id===del.dataset.delete);if(!item)return;openModal('تأكيد الحذف','هل أنت متأكد أنك تريد حذف «'+item.name+'»؟ لا يمكن التراجع عن هذا الإجراء.',()=>{state.items=state.items.filter(x=>x.id!==item.id);save();render();toast('تم حذف العنصر');});}
 });
 function saveItem(section){
- const get=id=>$(section+'-'+id);
- const name=get('name').value.trim(),cost=num(get('cost').value);
- if(!name){toast('من فضلك أدخل اسم العنصر');get('name').focus();return;}
- if(get('cost').value===''||Number(get('cost').value)<0){toast('من فضلك أدخل تكلفة صحيحة');get('cost').focus();return;}
- const d=definitions.find(x=>x.id===section),old=editingId?state.items.find(x=>x.id===editingId):null,item={id:editingId||String(Date.now())+Math.random().toString(16).slice(2),section,name,cost,total:cost,paid:old?.paid||false,paidAt:old?.paidAt};
- if(d.fields.includes('category'))item.category=get('category').value.trim();
- if(d.fields.includes('quantity'))item.quantity=get('quantity').value.trim();
- if(d.fields.includes('description'))item.description=get('description').value.trim();
- if(section!=='investment'&&section!=='other'&&item.quantity!==''&&Number(item.quantity)>0)item.total=cost*Number(item.quantity);
- if(editingId){const idx=state.items.findIndex(x=>x.id===editingId);if(idx>=0)state.items[idx]=item;}else state.items.push(item);
- editingId=null;save();render();toast('تم حفظ العنصر بنجاح');
+const get=id=>$(section+'-'+id);
+const name=get('name').value.trim(),cost=num(get('cost').value);
+if(!name){toast('من فضلك أدخل اسم العنصر');get('name').focus();return;}
+if(get('cost').value===''||Number(get('cost').value)<0){toast('من فضلك أدخل تكلفة صحيحة');get('cost').focus();return;}
+const d=definitions.find(x=>x.id===section),old=editingId?state.items.find(x=>x.id===editingId):null,item={id:editingId||String(Date.now())+Math.random().toString(16).slice(2),section,name,cost,total:cost,paid:old?.paid||false,paidAt:old?.paidAt};
+if(d.fields.includes('category'))item.category=get('category').value.trim();
+if(d.fields.includes('quantity'))item.quantity=get('quantity').value.trim();
+if(d.fields.includes('description'))item.description=get('description').value.trim();
+if(section!=='investment'&&section!=='other'&&item.quantity!==''&&Number(item.quantity)>0)item.total=cost*Number(item.quantity);
+if(editingId){const idx=state.items.findIndex(x=>x.id===editingId);if(idx>=0)state.items[idx]=item;}else state.items.push(item);
+editingId=null;save();render();toast('تم حفظ العنصر بنجاح');
 }
-$('themeBtn').onclick=()=>{state.theme=state.theme==='dark'?'light':'dark';save();render();};
+$('themeBtn').onclick=()=>{state.theme=state.theme==='dark'?'light':'dark';save();render();if(state.activePage==='historyPage')renderHistory();else if(state.activePage==='purchasesPage')renderPurchaseStats();};
 $('chartMode').onchange=()=>{$('chartSection').style.display=$('chartMode').value==='categories'?'':'none';drawChart();};
 $('chartSection').onchange=drawChart;
-window.addEventListener('resize',drawChart);
+window.addEventListener('resize',()=>{if(state.activePage==='historyPage')renderHistory();else if(state.activePage==='mainPage')drawChart();else if(state.activePage==='purchasesPage')renderPurchaseStats();});
 ensureCurrentPeriod();
 render();
-if(state.activePage==='historyPage')switchPage('historyPage');
+if(state.activePage!=='mainPage')switchPage(state.activePage);
 })();
 </script>
 </body>
