@@ -3,6 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#a87950">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ميزانيتي">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>ميزانيتي | إدارة الميزانية والمصروفات</title>
 <style>
 :root{--bg:#f5f0e7;--surface:#fffdf9;--surface2:#eee7db;--text:#302d28;--muted:#82796d;--line:#e5dccf;--accent:#a87950;--accent2:#d4b18c;--green:#66836d;--red:#b76558;--shadow:0 8px 28px rgba(70,53,35,.07);--radius:18px}
@@ -649,6 +657,11 @@ ensureCurrentPeriod();
 render();
 if(state.activePage!=='mainPage')switchPage(state.activePage);
 })();
+</script>
+<script>
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
 </script>
 </body>
 </html>
